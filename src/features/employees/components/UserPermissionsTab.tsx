@@ -194,7 +194,13 @@ export function UserPermissionsTab({
         )}`,
       );
 
-      toast.success(`Invitation created for ${selected.employee.firstName}.`);
+      if (result.emailDelivery === "SENT") {
+        toast.success(`Invitation email sent to ${email}.`);
+      } else if (result.emailDelivery === "FAILED") {
+        toast.warning("Invitation created, but email delivery failed. Copy the invitation link to share it manually.");
+      } else {
+        toast.success(`Invitation created for ${selected.employee.firstName}.`);
+      }
     } catch {
       toast.error("MotoDesk could not create the employee invitation.");
     }

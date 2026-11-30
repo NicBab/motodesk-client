@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 
+import { ExecutiveReportPanel } from "@/features/reports/components/ExecutiveReportPanel";
+import { useGetCurrentUserQuery } from "@/store/api/authApi";
+
 import { ReportChart } from "@/features/reports/components/ReportChart";
 
 import { ReportsDetails } from "@/features/reports/components/ReportDetails";
@@ -31,6 +34,10 @@ const initialSelection = getCurrentReportSelection();
 
 export default function ReportsPage() {
   const organizationId = useAppSelector(selectActiveOrganizationId);
+
+  const { data: session } = useGetCurrentUserQuery();
+  const canViewExecutive = session?.permissions.includes("reports:executive") && session.permissions.includes("reports:view");
+  const [executive, setExecutive] = useState(false);
 
   const [mode, setMode] = useState<ReportMode>(initialSelection.mode);
 
@@ -106,7 +113,15 @@ export default function ReportsPage() {
         onYearChange={setSelectedYear}
       />
 
-      {isLoading ? (
+      {canViewExecutive ? (
+        <div className="flex gap-2" aria-label="Report scope">
+          <button type="button" aria-pressed={!executive} onClick={() => setExecutive(false)} className={`rounded-lg border px-4 py-2 text-sm ${!executive ? "bg-zinc-900 text-white" : "bg-white text-zinc-700"}`}>Current shop</button>
+          <button type="button" aria-pressed={executive} onClick={() => setExecutive(true)} className={`rounded-lg border px-4 py-2 text-sm ${executive ? "bg-zinc-900 text-white" : "bg-white text-zinc-700"}`}>All locations</button>
+        </div>
+      ) : null}
+      {executive && canViewExecutive ? (
+        <ExecutiveReportPanel organizationId={organizationId} start={range.start} end={range.end} mode={mode} />
+      ) : isLoading ? (
         <ReportsState
           title="Loading Reports"
           description="MotoDesk is calculating the selected reporting period."

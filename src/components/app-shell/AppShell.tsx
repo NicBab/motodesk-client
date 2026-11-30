@@ -23,6 +23,8 @@ import {
 import {
   clearWorkspace,
   setActiveOrganization,
+  selectActiveOrganizationId,
+  selectActiveLocationId,
 } from "@/store/slices/workspaceSlice";
 
 import {
@@ -35,6 +37,7 @@ import {
 
 import {
   useAppDispatch,
+  useAppSelector,
 } from "@/store/hooks";
 
 import {
@@ -82,6 +85,9 @@ export function AppShell({
     useGetCurrentUserQuery();
 
   //************************************************************** */
+
+  const activeOrganizationId = useAppSelector(selectActiveOrganizationId);
+  const activeLocationId = useAppSelector(selectActiveLocationId);
 
   const subscriptionOrganizationId =
     !isError &&
@@ -301,7 +307,13 @@ export function AppShell({
             )}
 
             <main className="min-w-0 flex-1 overflow-y-auto p-6">
-              {children}
+              {activeOrganizationId === session.membership.organizationId && activeLocationId ? (
+                children
+              ) : (
+                <div role="status" className="p-6 text-sm text-muted-foreground">
+                  Waiting for an authorized shop. If no shops are assigned, contact your organization administrator.
+                </div>
+              )}
             </main>
           </div>
         </div>

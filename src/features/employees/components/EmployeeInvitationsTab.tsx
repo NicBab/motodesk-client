@@ -150,9 +150,13 @@ function InvitationList({
       setGeneratedLink(link);
       setGeneratedEmail(invitation.email);
 
-      toast.success(
-        "New invitation link generated.",
-      );
+      if (result.emailDelivery === "SENT") {
+        toast.success("New invitation email sent.");
+      } else if (result.emailDelivery === "FAILED") {
+        toast.warning("Invitation refreshed, but email delivery failed. Copy the new link to share it manually.");
+      } else {
+        toast.success("New invitation link generated.");
+      }
     } catch {
       toast.error(
         "MotoDesk could not refresh the invitation.",

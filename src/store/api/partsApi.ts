@@ -112,6 +112,16 @@ export const partsApi = baseApi.injectEndpoints({
       ],
     }),
 
+    getOtherShopAvailability: builder.query<
+      { shopLocationId: string; name: string; inStock: boolean }[], GetPartInput
+    >({
+      query: ({ organizationId, partId }) => ({
+        url: `/organizations/${organizationId}/parts/${partId}/availability`,
+        method: "GET",
+      }),
+      transformResponse: (response: ApiSuccessResponse<{ shopLocationId: string; name: string; inStock: boolean }[]>) => response.data,
+    }),
+
     getPart: builder.query<Part, GetPartInput>({
       query: ({ organizationId, partId }) => ({
         url: `/organizations/${organizationId}/parts/${partId}`,
@@ -286,6 +296,7 @@ export const partsApi = baseApi.injectEndpoints({
 
 export const {
   useGetPartsQuery,
+  useGetOtherShopAvailabilityQuery,
   useGetPartQuery,
   useCreatePartMutation,
   useUpdatePartMutation,

@@ -3,6 +3,7 @@
 import {
   AlertTriangle,
   Boxes,
+  MapPin,
   Pencil,
   Plus,
   Search,
@@ -22,6 +23,8 @@ import { selectActiveOrganizationId } from "@/store/slices/workspaceSlice";
 
 import type { Part } from "../part.types";
 
+import { PartAvailabilityDialog } from "./PartAvailabilityDialog";
+
 import { PartDialog } from "./PartDialog";
 
 import { PartInventoryAdjustDialog } from "./PartInventoryAdjustDialog";
@@ -38,6 +41,8 @@ export function PartsInventoryTab() {
   const [createOpen, setCreateOpen] = useState(false);
 
   const [editingPart, setEditingPart] = useState<Part | null>(null);
+
+  const [availabilityPart, setAvailabilityPart] = useState<Part | null>(null);
 
   const [inventoryPart, setInventoryPart] = useState<Part | null>(null);
 
@@ -269,6 +274,11 @@ export function PartsInventoryTab() {
                       <Cell align="right">
                         <div className="flex justify-end gap-1">
                           <TableButton
+                            icon={MapPin}
+                            label="Other shops"
+                            onClick={() => setAvailabilityPart(part)}
+                          />
+                          <TableButton
                             icon={SlidersHorizontal}
                             label="Inventory"
                             onClick={() => setInventoryPart(part)}
@@ -324,6 +334,9 @@ export function PartsInventoryTab() {
             onClose={() => setEditingPart(null)}
           />
 
+          {availabilityPart ? (
+            <PartAvailabilityDialog organizationId={organizationId} part={availabilityPart} onClose={() => setAvailabilityPart(null)} />
+          ) : null}
           <PartInventoryAdjustDialog
             organizationId={organizationId}
             part={inventoryPart}

@@ -27,12 +27,14 @@ import {
 
 type ShopLocationSelectorProps = {
   switchingEnabled: boolean;
+  userId: string;
 };
 
 //************************************************************** */
 
 export function ShopLocationSelector({
   switchingEnabled,
+  userId,
 }: ShopLocationSelectorProps) {
   const dispatch = useAppDispatch();
 
@@ -66,6 +68,8 @@ export function ShopLocationSelector({
 
   //************************************************************** */
 
+  const storageKey = `motodesk:shop:${userId}:${organizationId}`;
+
   const activeLocations = locations?.filter(
     (location) =>
       location.organizationId === organizationId &&
@@ -86,7 +90,8 @@ export function ShopLocationSelector({
   useEffect(() => {
     if (!organizationId || isError) {
       if (activeLocationId !== null) {
-        dispatch(setActiveLocation(null));
+        // Keep the current scope; the server continues enforcing access.
+        window.location.replace("/dashboard");
       }
 
       return;
@@ -100,16 +105,23 @@ export function ShopLocationSelector({
       return;
     }
 
-    const nextLocationId =
-      defaultLocation?.id ?? null;
-
-    if (activeLocationId !== nextLocationId) {
-      dispatch(
-        setActiveLocation(nextLocationId),
-      );
+    // Never switch the live API cache to another shop.
+    if (activeLocationId) {
+      try { sessionStorage.removeItem(storageKey); } catch {}
+      window.location.replace("/dashboard");
+      return;
     }
+
+    let savedId: string | null = null;
+    try { savedId = sessionStorage.getItem(storageKey); } catch {}
+    const nextLocationId = activeLocations?.find(
+      (location) => location.id === savedId,
+    )?.id ?? defaultLocation?.id ?? null;
+    if (nextLocationId) dispatch(setActiveLocation(nextLocationId));
   }, [
     dispatch,
+    storageKey,
+    activeLocations,
     organizationId,
     activeLocationId,
     locations,
@@ -138,9 +150,13 @@ export function ShopLocationSelector({
       return;
     }
 
-    dispatch(
-      setActiveLocation(accessibleLocation.id),
-    );
+    if (accessibleLocation.id === activeLocationId) return;
+    try {
+      sessionStorage.setItem(storageKey, accessibleLocation.id);
+    } catch {
+      return;
+    }
+    window.location.replace("/dashboard");
   }
 
   //************************************************************** */

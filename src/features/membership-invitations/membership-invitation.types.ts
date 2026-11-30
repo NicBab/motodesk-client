@@ -28,6 +28,8 @@ export type CreateMembershipInvitationResult = {
   invitation: MembershipInvitation;
 
   token: string;
+
+  emailDelivery?: "SENT" | "FAILED" | "SKIPPED";
 };
 
 //************************************************************** */

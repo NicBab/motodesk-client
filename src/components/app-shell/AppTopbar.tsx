@@ -177,7 +177,8 @@ export function AppTopbar({
         {activeOrganizationId && !isSwitching ? (
           <ShopLocationSelector
             key={activeOrganizationId}
-            switchingEnabled={false}
+            switchingEnabled={true}
+            userId={session.user.id}
           />
         ) : null}
 
