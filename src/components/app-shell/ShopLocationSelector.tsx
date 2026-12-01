@@ -169,7 +169,7 @@ export function ShopLocationSelector({
     return (
       <div
         role="status"
-        className="flex h-9 items-center gap-2 text-xs text-muted-foreground"
+        className="flex h-9 items-center gap-2 text-xs text-zinc-400"
       >
         <Building2 className="h-4 w-4" />
 
@@ -182,7 +182,7 @@ export function ShopLocationSelector({
     return (
       <div
         role="status"
-        className="flex h-9 items-center gap-2 text-xs text-red-600"
+        className="flex h-9 items-center gap-2 text-xs text-red-400"
       >
         <Building2 className="h-4 w-4" />
 
@@ -195,7 +195,7 @@ export function ShopLocationSelector({
     return (
       <div
         role="status"
-        className="flex h-9 items-center gap-2 text-xs text-amber-600"
+        className="flex h-9 items-center gap-2 text-xs text-amber-400"
       >
         <Building2 className="h-4 w-4" />
 
@@ -205,6 +205,8 @@ export function ShopLocationSelector({
   }
 
   //************************************************************** */
+
+  const hasMultipleLocations = activeLocations.length > 1;
 
   const canSwitch =
     switchingEnabled &&
@@ -224,7 +226,7 @@ export function ShopLocationSelector({
     >
       <Building2
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground"
+        className="pointer-events-none absolute left-3 h-4 w-4 text-zinc-400"
       />
 
       <select
@@ -238,7 +240,7 @@ export function ShopLocationSelector({
         onChange={(event) =>
           handleLocationChange(event.target.value)
         }
-        className="h-9 w-full min-w-36 max-w-60 appearance-none rounded-lg border bg-background pl-9 pr-8 text-sm font-medium outline-none transition-colors focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 disabled:cursor-default"
+        className={`h-9 w-full min-w-0 appearance-none truncate rounded-lg border border-zinc-700 bg-zinc-800 pl-9 text-sm font-medium text-zinc-100 outline-none focus:border-orange-500 disabled:cursor-default ${hasMultipleLocations ? "pr-8" : "pr-3"}`}
       >
         {activeLocations.map((location) => (
           <option
@@ -250,10 +252,10 @@ export function ShopLocationSelector({
         ))}
       </select>
 
-      <ChevronDown
+      {hasMultipleLocations && <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 h-4 w-4 text-muted-foreground"
-      />
+        className="pointer-events-none absolute right-2.5 h-4 w-4 text-zinc-400"
+      />}
     </div>
   );
 }

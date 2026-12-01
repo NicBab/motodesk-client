@@ -260,12 +260,10 @@ export function AppShell({
 
       <OpenRepairOrdersProvider>
         <div className="motodesk-app-background flex h-screen overflow-hidden">
-          <AppSidebar />
+          <AppSidebar session={session} />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <AppTopbar
-              session={session}
-            />
+            <AppTopbar />
 
             {isSubscriptionRestricted && (
               <div

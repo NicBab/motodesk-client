@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import type { AuthSession } from "@/features/auth/auth.types";
+import { ShopLocationSelector } from "./ShopLocationSelector";
+import { SidebarWorkspace } from "./SidebarWorkspace";
 
 import {
   usePathname,
@@ -94,7 +97,7 @@ const navigationItems = [
 
 //************************************************************** */
 
-export function AppSidebar() {
+export function AppSidebar({ session }: { session: AuthSession }) {
   const pathname =
     usePathname();
 
@@ -162,6 +165,16 @@ export function AppSidebar() {
           </div>
         </div>
       </div>
+
+      {session.membership?.organizationId && (
+        <div className="shrink-0 border-b border-zinc-800 px-3 py-3">
+          <ShopLocationSelector
+            key={session.membership.organizationId}
+            switchingEnabled={true}
+            userId={session.user.id}
+          />
+        </div>
+      )}
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navigationItems.map(
@@ -271,8 +284,9 @@ export function AppSidebar() {
         ) : null}
       </nav>
 
-      <div className="border-t border-zinc-800 px-5 py-4">
-        <p className="motodesk-sidebar-muted text-[10px] tracking-wide">
+      <div className="shrink-0 border-t border-zinc-800 px-3 py-3">
+        <SidebarWorkspace session={session} />
+        <p className="motodesk-sidebar-muted mt-3 text-center text-[10px] tracking-wide">
           © 2026 MotoDesk
         </p>
       </div>
